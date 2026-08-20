@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Своя игра · Раунд 2 · Робинзон Крузо</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Poppins', system-ui, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(145deg, #1a3c2e 0%, #2a5e42 100%);
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .game-container {
+            max-width: 1200px;
+            width: 100%;
+            background: rgba(255, 245, 225, 0.85);
+            backdrop-filter: blur(6px);
+            border-radius: 60px 60px 40px 40px;
+            padding: 28px 30px 35px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.6), inset 0 2px 4px rgba(255,215,140,0.6);
+            border: 2px solid #efc48c;
+            transition: 0.3s;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+            padding: 0 10px 12px 10px;
+            border-bottom: 4px dashed #b68b5c;
+        }
+
+        .camp-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .camp-title h1 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #f7d875, #f5b342);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 4px 10px rgba(0,0,0,0.3);
+            letter-spacing: 2px;
+        }
+
+        .camp-title .badge {
+            background: #2e5a3b;
+            color: #f7e8c8;
+            padding: 8px 22px;
+            border-radius: 60px;
+            font-weight: 600;
+            font-size: 1.1rem;
+            border: 2px solid #f3c77b;
+            box-shadow: inset 0 -2px 0 #a77b44;
+            letter-spacing: 0.5px;
+        }
+
+        .camp-sub {
+            background: #4a2f1b;
+            color: #f7e3b0;
+            padding: 8px 22px;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 1rem;
+            border: 1px solid #dba558;
+            box-shadow: 0 2px 0 #2d1c0e;
+        }
+
+        .board {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 12px;
+            margin: 20px 0 30px;
+        }
+
+        .category-header {
+            background: #284f38;
+            color: #feeac2;
+            font-weight: 700;
+            font-size: 1.2rem;
+            text-align: center;
+            padding: 14px 4px;
+            border-radius: 30px 30px 12px 12px;
+            text-shadow: 0 2px 0 #1c3526;
+            box-shadow: inset 0 -4px 0 #16422b, 0 6px 12px rgba(0,0,0,0.2);
+            letter-spacing: 0.3px;
+            word-break: break-word;
+            line-height: 1.2;
+            border: 1px solid #b48b54;
+        }
+
+        .cell {
+            background: #2d5a3d;
+            background-image: radial-gradient(circle at 20% 30%, #3e7752, #1f402c);
+            border-radius: 20px;
+            padding: 12px 0;
+            text-align: center;
+            font-weight: 700;
+            font-size: 1.7rem;
+            color: #f9e6b3;
+            cursor: pointer;
+            box-shadow: 0 8px 0 #0f2b1d, 0 8px 16px rgba(0,0,0,0.4);
+            transition: 0.1s ease-in;
+            border: 1px solid #b79054;
+            text-shadow: 0 3px 0 #1d3f28;
+            letter-spacing: 1px;
+        }
+
+        .cell.used {
+            opacity: 0.4;
+            filter: grayscale(0.7);
+            pointer-events: none;
+            box-shadow: 0 4px 0 #0f2b1d;
+            transform: translateY(4px);
+            background: #2a4d33;
+            color: #aebba5;
+            text-shadow: none;
+        }
+
+        .cell:hover:not(.used) {
+            transform: scale(1.04);
+            background: #3f7f57;
+            box-shadow: 0 6px 0 #0f2b1d, 0 10px 20px rgba(0,0,0,0.5);
+        }
+
+        .cell:active:not(.used) {
+            transform: scale(0.96);
+            box-shadow: 0 2px 0 #0f2b1d;
+        }
+
+        .question-panel {
+            background: #dac09a;
+            background: linear-gradient(135deg, #e7d4b0, #cbae7a);
+            border-radius: 60px 60px 40px 40px;
+            padding: 20px 30px;
+            margin: 10px 0 20px;
+            border: 3px solid #b4823e;
+            box-shadow: inset 0 0 0 2px #f2e2c0, 0 8px 0 #7a5b30;
+        }
+
+        .question-text {
+            font-size: 1.9rem;
+            font-weight: 700;
+            color: #28200f;
+            min-height: 5rem;
+            display: flex;
+            align-items: center;
+            padding: 10px 20px;
+            background: #fcf3e1;
+            border-radius: 50px;
+            border: 2px solid #b4823e;
+            box-shadow: inset 0 4px 8px rgba(0,0,0,0.05);
+            margin-bottom: 18px;
+            word-break: break-word;
+        }
+
+        .action-area {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .btn {
+            border: none;
+            background: #f5d79c;
+            background: linear-gradient(145deg, #fbeba8, #eac47a);
+            padding: 14px 36px;
+            border-radius: 60px;
+            font-weight: 700;
+            font-size: 1.3rem;
+            color: #2a3d24;
+            box-shadow: 0 7px 0 #9b7a47, 0 4px 12px rgba(0,0,0,0.2);
+            cursor: pointer;
+            transition: 0.07s linear;
+            border: 2px solid #f3d99b;
+            letter-spacing: 0.5px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn:active {
+            transform: translateY(5px);
+            box-shadow: 0 2px 0 #9b7a47;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            transform: translateY(4px);
+            box-shadow: 0 3px 0 #7a5f31;
+            pointer-events: none;
+        }
+
+        .btn-answer {
+            background: #2b6e4b;
+            background: linear-gradient(145deg, #3f8f62, #1f5638);
+            color: #fcf3dd;
+            box-shadow: 0 7px 0 #0f3d25;
+            border-color: #68b583;
+        }
+
+        .btn-answer:active {
+            box-shadow: 0 2px 0 #0f3d25;
+        }
+
+        .btn-reset {
+            background: #8f6b44;
+            background: linear-gradient(145deg, #b58b5c, #7a5834);
+            color: #faf1d6;
+            box-shadow: 0 7px 0 #514129;
+            border-color: #cbad7a;
+        }
+
+        .status-badge {
+            background: #2f4d2e;
+            padding: 8px 20px;
+            border-radius: 40px;
+            color: #efdaaa;
+            font-weight: 500;
+            border: 2px solid #bd9a62;
+        }
+
+        .round-label {
+            background: #b68b4a;
+            color: #fef3d6;
+            padding: 6px 24px;
+            border-radius: 40px;
+            font-weight: 700;
+            font-size: 1.2rem;
+            border: 2px solid #efc48c;
+            box-shadow: inset 0 -3px 0 #7a5f2e;
+        }
+
+        @media (max-width: 850px) {
+            .board { gap: 8px; }
+            .category-header { font-size: 0.9rem; padding: 10px 2px; }
+            .cell { font-size: 1.2rem; padding: 8px 0; }
+            .question-text { font-size: 1.3rem; }
+        }
+        @media (max-width: 600px) {
+            .game-container { padding: 15px; }
+            .camp-title h1 { font-size: 1.8rem; }
+            .board { grid-template-columns: repeat(5, 1fr); gap: 5px; }
+            .cell { font-size: 1rem; }
+            .btn { padding: 10px 18px; font-size: 1rem; }
+        }
+
+        .fade-pop {
+            animation: pop 0.25s ease;
+        }
+        @keyframes pop {
+            0% { transform: scale(0.8); opacity: 0.4; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .pulse-glow {
+            animation: glow 1.2s ease-in-out;
+        }
+        @keyframes glow {
+            0% { box-shadow: 0 0 0 0 #f7d875; }
+            50% { box-shadow: 0 0 30px 12px #f7d875; }
+            100% { box-shadow: 0 0 0 0 #f7d875; }
+        }
+    </style>
+</head>
+<body>
+<div class="game-container">
+    <div class="header">
+        <div class="camp-title">
+            <h1>🏕️ J-get</h1>
+            <span class="badge">Робинзон Крузо</span>
+            <span class="round-label">⚡ Раунд 2</span>
+        </div>
+        <div class="camp-sub">
+            ⭐ Набережные Челны · Робототехника
+        </div>
+    </div>
+
+    <div class="board" id="boardContainer"></div>
+
+    <div class="question-panel" id="questionPanel">
+        <div class="question-text" id="questionText">🌲 Выберите вопрос на доске!</div>
+        <div class="action-area">
+            <button class="btn" id="showAnswerBtn">🔍 Показать ответ</button>
+            <button class="btn btn-reset" id="resetGameBtn">🔄 Сброс игры</button>
+            <span class="status-badge" id="progressStatus">0 / 25</span>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function() {
+        // --------------------------------------------------------------
+        //  КАТЕГОРИИ ДЛЯ 2-го РАУНДА
+        //  Дети 8-11 лет, занимаются робототехникой
+        //  Одна категория — Набережные Челны
+        // --------------------------------------------------------------
+        const CATEGORIES = [
+            {
+                name: '🤖 Роботы и техника',
+                questions: [
+                    { q: 'Как называется устройство, которое получает сигналы от датчиков и управляет моторами?', a: 'Микроконтроллер (например, Arduino)' },
+                    { q: 'Какой язык программирования чаще всего используют для роботов?', a: 'Python или C++' },
+                    { q: 'Как называется часть робота, которая отвечает за движение?', a: 'Мотор (двигатель)' },
+                    { q: 'Какие датчики помогают роботу "видеть" препятствия?', a: 'Ультразвуковые или инфракрасные' },
+                    { q: 'Как называется соревнование, где роботы выполняют задания на поле?', a: 'Робототехнический турнир (например, FIRST Robotics)' }
+                ]
+            },
+            {
+                name: '🌉 Набережные Челны',
+                questions: [
+                    { q: 'На какой реке стоит город Набережные Челны?', a: 'Кама' },
+                    { q: 'Какой знаменитый автомобильный завод находится в Набережных Челнах?', a: 'КАМАЗ' },
+                    { q: 'Как называется парк с аттракционами в центре города?', a: 'Парк "Гренада"' },
+                    { q: 'Какой праздник ежегодно отмечают в Челнах в конце августа?', a: 'День города (День рождения Набережных Челнов)' },
+                    { q: 'Как называется самый большой мост через Каму в районе Челнов?', a: 'Мост через Каму (автодорожный мост)' }
+                ]
+            },
+            {
+                name: '🚀 Наука и космос',
+                questions: [
+                    { q: 'Какая планета самая большая в Солнечной системе?', a: 'Юпитер' },
+                    { q: 'Как называется ближайшая к Земле звезда?', a: 'Солнце' },
+                    { q: 'Сколько минут длится полный оборот Земли вокруг своей оси?', a: '24 часа (1440 минут)' },
+                    { q: 'Кто был первым человеком в космосе?', a: 'Юрий Гагарин' },
+                    { q: 'Как называется наша галактика?', a: 'Млечный Путь' }
+                ]
+            },
+            {
+                name: '🎮 Игры и логика',
+                questions: [
+                    { q: 'В какой игре нужно строить дома и добывать ресурсы из кубиков?', a: 'Minecraft' },
+                    { q: 'Какая известная игра-головоломка с падающими фигурками?', a: 'Тетрис' },
+                    { q: 'Что нужно найти в игре "Клад" или "Поиск сокровищ"?', a: 'Сокровища или клад' },
+                    { q: 'Какая настольная игра самая популярная в мире?', a: 'Шахматы' },
+                    { q: 'В какой игре нужно управлять персонажем и проходить уровни, прыгая по платформам?', a: 'Платформер (например, Super Mario)' }
+                ]
+            },
+            {
+                name: '🐾 Животные и природа',
+                questions: [
+                    { q: 'Какое животное самое высокое на планете?', a: 'Жираф' },
+                    { q: 'Какая птица не умеет летать, но быстро плавает?', a: 'Пингвин' },
+                    { q: 'Как называется самый большой океан на Земле?', a: 'Тихий океан' },
+                    { q: 'Какое дерево является символом России?', a: 'Берёза' },
+                    { q: 'Какое животное может менять цвет кожи?', a: 'Хамелеон' }
+                ]
+            }
+        ];
+
+        // --------------------------------------------------------------
+        //  СОСТОЯНИЕ
+        // --------------------------------------------------------------
+        const totalCells = 25;
+        let usedCells = new Array(totalCells).fill(false);
+        let currentIndex = null;
+        let answerRevealed = false;
+
+        const boardEl = document.getElementById('boardContainer');
+        const questionText = document.getElementById('questionText');
+        const showAnswerBtn = document.getElementById('showAnswerBtn');
+        const resetBtn = document.getElementById('resetGameBtn');
+        const progressSpan = document.getElementById('progressStatus');
+
+        function getQuestionByIndex(index) {
+            const col = index % 5;
+            const row = Math.floor(index / 5);
+            return CATEGORIES[col].questions[row];
+        }
+
+        function renderBoard() {
+            boardEl.innerHTML = '';
+            for (let col = 0; col < 5; col++) {
+                const header = document.createElement('div');
+                header.className = 'category-header';
+                header.textContent = CATEGORIES[col].name;
+                boardEl.appendChild(header);
+            }
+            const costs = [100, 200, 300, 400, 500];
+            for (let row = 0; row < 5; row++) {
+                for (let col = 0; col < 5; col++) {
+                    const idx = row * 5 + col;
+                    const cell = document.createElement('div');
+                    cell.className = 'cell';
+                    if (usedCells[idx]) cell.classList.add('used');
+                    cell.textContent = costs[row];
+                    cell.dataset.index = idx;
+                    cell.addEventListener('click', onCellClick);
+                    boardEl.appendChild(cell);
+                }
+            }
+            updateProgress();
+        }
+
+        function onCellClick(e) {
+            const cell = e.currentTarget;
+            const idx = Number(cell.dataset.index);
+            if (usedCells[idx]) return;
+
+            currentIndex = idx;
+            answerRevealed = false;
+
+            const questionData = getQuestionByIndex(idx);
+            questionText.textContent = `❓ ${questionData.q}`;
+            showAnswerBtn.disabled = false;
+
+            questionText.classList.remove('fade-pop', 'pulse-glow');
+            void questionText.offsetWidth;
+            questionText.classList.add('fade-pop');
+
+            document.querySelectorAll('.cell').forEach(el => el.classList.remove('pulse-glow'));
+            cell.classList.add('pulse-glow');
+        }
+
+        function showAnswer() {
+            if (currentIndex === null) {
+                questionText.textContent = '🌿 Сначала выберите вопрос на доске!';
+                return;
+            }
+            if (usedCells[currentIndex]) {
+                questionText.textContent = '⛔ Этот вопрос уже использован. Выберите другой.';
+                return;
+            }
+
+            const questionData = getQuestionByIndex(currentIndex);
+
+            if (!answerRevealed) {
+                usedCells[currentIndex] = true;
+                answerRevealed = true;
+
+                renderBoard();
+
+                questionText.textContent = `✅ ${questionData.a}`;
+                questionText.classList.remove('fade-pop');
+                void questionText.offsetWidth;
+                questionText.classList.add('fade-pop');
+
+                showAnswerBtn.disabled = true;
+                document.querySelectorAll('.cell').forEach(el => el.classList.remove('pulse-glow'));
+
+                updateProgress();
+            } else {
+                questionText.textContent = `✅ ${questionData.a}`;
+            }
+        }
+
+        function updateProgress() {
+            const usedCount = usedCells.filter(v => v === true).length;
+            progressSpan.textContent = `${usedCount} / ${totalCells}`;
+            if (usedCount === totalCells) {
+                questionText.textContent = '🎉 Поздравляем! Вы прошли Раунд 2! 🎉';
+                showAnswerBtn.disabled = true;
+            }
+        }
+
+        function resetGame() {
+            usedCells = new Array(totalCells).fill(false);
+            currentIndex = null;
+            answerRevealed = false;
+            showAnswerBtn.disabled = false;
+            renderBoard();
+            questionText.textContent = '🌲 Выберите вопрос на доске!';
+            document.querySelectorAll('.cell').forEach(el => el.classList.remove('pulse-glow'));
+            updateProgress();
+        }
+
+        renderBoard();
+        questionText.textContent = '🌲 Выберите вопрос на доске!';
+        showAnswerBtn.addEventListener('click', showAnswer);
+        resetBtn.addEventListener('click', resetGame);
+        updateProgress();
+    })();
+</script>
+
+</body>
+</html>
